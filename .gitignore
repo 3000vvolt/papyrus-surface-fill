@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.html
+*.tif
+*.npy
+*.npz
+*.zarr/
+inputs/
+trial/
+*.obj
+preview/

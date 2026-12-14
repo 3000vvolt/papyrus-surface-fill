@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F07 · Comparing two estimates on a second CT scan</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ed;color:#242319;font:16px/1.5 "Segoe UI",sans-serif}
+main{max-width:1140px;margin:auto;padding:24px 32px}header,.flex,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #342f26;padding-bottom:12px;letter-spacing:.1em;font-size:12px;font-weight:650;text-transform:uppercase}a{color:#086557}
+h1{font:normal clamp(26px,4vw,43px)/1.18 Georgia,serif;margin:24px 0 10px}h2{font:normal 27px/1.25 Georgia,serif;margin:20px 0 6px}p{margin:6px 0}
+nav{margin:15px 0 10px}label{font-size:15px;display:flex;align-items:center;gap:6px}button{font:inherit;cursor:pointer;border:1px solid #c2beb4;color:#242319;background:transparent;border-radius:6px;padding:5px 12px;font-size:14px}input{accent-color:#147968}input[type=range]{min-width:150px;width:20vw}output{font-variant-numeric:tabular-nums;min-width:52px}
+.side{display:grid;grid-template-columns:2.9fr 1fr;gap:16px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+canvas{width:100%;height:auto;display:block;border-radius:6px;background:#222}figure{margin:0;min-width:0}figcaption,small,.small{font-size:14px;color:#615d53;margin:5px 0}
+aside{background:#eae7de;padding:17px 20px;border-radius:6px;font-size:15px}aside strong{display:block;font-size:22px;margin:3px 0}aside p{margin-bottom:11px}
+.swatch{display:inline-block;width:19px;height:4px;background:#ca6101;border-radius:2px}.blend{background:#087f72}.danger{color:#863611}.row{margin:10px 0}footer{font-size:13px;margin-top:20px;border-top:1px solid #aaa493;padding:12px 0;color:#615d53}
+@media(max-width:850px){.side{grid-template-columns:1fr}main{padding:16px}input[type=range]{width:30vw}}@media(max-width:540px){.cards{grid-template-columns:1fr}aside{font-size:14px}header{font-size:10px}input[type=range]{min-width:110px}}
+header span:last-child{text-transform:none}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{border-bottom:1px solid #d5d1c5;text-align:right;padding:7px 8px}
+th{font-weight:600;background:#ebe8de}
+th:first-child,td:first-child{text-align:left}
+.yes{color:#046455;font-weight:600}.no{color:#91440d}
+@media(max-width:540px){th,td{font-size:12px;padding:6px 3px}td:first-child{max-width:90px}th:nth-child(3){max-width:72px}}
+</style></head>
+<body><main><header><span>Surface fill &nbsp; / &nbsp; Original CT</span><span>F07 &nbsp; · &nbsp; PHerc0500P2 &nbsp; / &nbsp; 2.215 µm</span></header>
+<h1>Two estimates at the same gap</h1>
+<p>The surface mesh is missing 36 points. Both curves are projected into a second CT acquisition of the same location. The bright bands reveal the layered structure of the papyrus.</p>
+<nav>
+<label>Z slice <input id="z" type="range" min="0" max="34" value="17"><output id="znum"></output></label>
+<label><input type="checkbox" id="show0" checked><span class="swatch"></span> VC3D</label>
+<label><input type="checkbox" id="show1" checked><span class="swatch blend"></span> Proposed fill</label>
+<button id="reset">Reset</button></nav>
+<div class="side"><figure><canvas id="cross" width="643" height="327" aria-label="High resolution XY slice"></canvas>
+<figcaption>Native XY section. White ticks mark the common footprint of the hole. Toggle each line to see the underlying CT.</figcaption></figure>
+<aside><div class="small">Largest vertical separation inside the gap on this slice</div><strong id="dist">Loading…</strong>
+<p>The lines are two estimates of the sheet position. Move the slider to inspect another section.</p>
+<p>On this second acquisition, the share of points within four map voxels of a predicted surface rose from <b>46.2% to 99.8%</b>.</p>
+<p class="small">The M7 model operates on a downsampled grid with 8.86 µm spacing. Agreement with the model cannot establish sheet identity.</p></aside></div>
+<h2>Along the two surfaces</h2>
+<p>Intensity samples from the same scan on the two estimated surfaces. The white line marks the current section.</p>
+<div class="row"><label>Y offset <input type="range" min="0" max="8" id="depth" value="4"><output id="depthnum"></output></label>
+<label><input type="checkbox" id="guide" checked> Section guide</label>
+<label><input type="checkbox" id="contrast"> Enhance contrast equally</label></div>
+<div class="cards"><figure><figcaption><span class="swatch"></span> VC3D default inpaint</figcaption><canvas width="643" height="598" id="stock"></canvas></figure>
+<figure><figcaption><span class="swatch blend"></span> Proposed curvature-based fill</figcaption><canvas width="643" height="598" id="blend"></canvas></figure></div>
+<h2>What the second scan shows</h2>
+<p>For each method, mean CT intensity versus signed Y offset inside the gap was compared with the surrounding context. For offsets of ±65 native voxels, mean absolute profile difference fell from 6.87 to 4.98 on the 0–255 scale. VC3D was closer in two of four directional sectors and also at ±50 voxels overall.</p>
+<p class="small">The overlay shows the original estimates. The Y offset applies only to the two lower images. Field of view 643 × 598 XZ voxels. Bicubic sampling and local affine registration using common vertices. This site was selected after inspecting the first scan. No text recognition was attempted.</p>
+<h2>Three proposals, two gaps left untouched</h2>
+<p>The initial selection uses a predicted surface map from the first scan of each scroll. The percentages show how much of the gap lies within one voxel of a high map response. These are agreement scores. A higher value alone does not confirm the correct layer.</p>
+<table aria-label="Five real gap decisions"><thead><tr><th>Segment site</th><th>VC3D</th><th>Proposed</th><th>Decision</th></tr></thead><tbody id="sites"></tbody></table>
+<p class="small">Sites are identified by scroll, row and column. The first site is the 36-point example shown above. The remaining four are separate gaps. Only proposals are written to a preview copy.</p>
+<p id="status" class="danger" role="status"></p>
+<footer>PHerc0500P2 · segment 20250609204953 · scan 20250526151718 · 13 Dec 2026. <a href="https://scrollprize.org/data">Vesuvius Challenge – CT Scans of Herculaneum Papyri</a>, Giorgio Angelotti et al., <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Cropped data and computed surface estimates.</footer>
+</main>
+<script>
+const d=__DATA__;
+const $=id=>document.getElementById(id),fmt=x=>x.toFixed(1);
+for(const s of d.sites){
+ const tr=$('sites').insertRow();
+ for(const v of [s.name+' · '+s.row+', '+s.col,fmt(s.before*100)+'%',fmt(s.after*100)+'%',s.proposed?'Preview':'Skip'])tr.insertCell().textContent=v;
+ tr.lastElementChild.className=s.proposed?'yes':'no';
+}
+const cache=new Map();
+function decode(k,txt){if(!cache.has(k)){cache.set(k,new Response(new Blob([Uint8Array.from(atob(txt),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer().then(a=>new Uint8Array(a)))}return cache.get(k)}
+function plot(id,src){
+ const canvas=$(id),ctx=canvas.getContext('2d'),a=ctx.createImageData(canvas.width,canvas.height);
+ if(src.length!==canvas.width*canvas.height)throw Error('Wrong array dimensions');
+ const bright=$('contrast').checked;
+ for(let i=0;i<src.length;i++){let v=bright?(src[i]-44)*2:src[i];a.data[4*i]=a.data[4*i+1]=a.data[4*i+2]=v;a.data[4*i+3]=255}ctx.putImageData(a,0,0);return ctx;
+}
+let round=0;
+async function paint(){
+ const seq=++round,i=+$('z').value,j=+$('depth').value,r=d.rows[i],depth=d.depths[j];
+ const [scan,stock,blend]=await Promise.all([decode('z'+i,r.scan),decode('s'+j,d.plan.stock[j]),decode('b'+j,d.plan.blend[j])]);
+ if(round!==seq)return;
+ $('znum').textContent=d.start[2]+r.z;
+ $('depthnum').textContent=(depth>0?'+':'')+fmt(depth*2.215)+' µm';
+ let peak=0;
+ for(let [a,b] of r.spans)for(let x=a;x<=b;x++)peak=Math.max(peak,Math.abs(r.stock[x]-r.blend[x]));
+ $('dist').textContent=r.spans.length?fmt(peak*2.215)+' µm':'Outside the gap';
+ const c=plot('cross',scan);
+ c.fillStyle='white';for(let [a,b] of r.spans){c.fillRect(a,5,b-a+1,2);for(let x of [a,b])c.fillRect(x,5,2,12)}
+ for(let [k,v,col] of [['show0',r.stock,'#ffac47'],['show1',r.blend,'#4ffdd9']]){
+  if(!$(k).checked)continue;
+  c.beginPath();for(let x=0;x<d.w;x++){if(x===0)c.moveTo(.5,v[x]+.5);else c.lineTo(x+.5,v[x]+.5)}
+  c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=2.8;c.stroke();c.strokeStyle=col;c.lineWidth=1.45;c.stroke()
+ }
+ for(let [id,src] of [['stock',stock],['blend',blend]]){
+  const ctx=plot(id,src);
+  if($('guide').checked){ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(0,r.z,d.w,1)}
+ }
+ $('status').textContent='';
+}
+window.onunhandledrejection=e=>{$('status').textContent='Slice failed to load. Use a recent Chrome or Edge. '+e.reason};
+for(let v of document.querySelectorAll('input'))v.oninput=paint;
+$('reset').onclick=()=>{$('z').value=17;$('depth').value=4;$('show0').checked=$('show1').checked=$('guide').checked=true;$('contrast').checked=false;paint()};paint();
+</script></body></html>
